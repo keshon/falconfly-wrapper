@@ -1,0 +1,1 @@
+tools\dart-sass\sass --style=compressed src\main.scss public\assets\css\bundle.min.css
