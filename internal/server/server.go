@@ -33,6 +33,15 @@ func registerRoutes(app *fiber.App) {
 			alias = "index.htm"
 		}
 
+		if alias != "" {
+			if dot := strings.LastIndexByte(alias, '.'); dot != -1 {
+				ext := strings.ToLower(alias[dot:])
+				if ext != ".htm" && ext != ".html" {
+					return fiber.ErrNotFound
+				}
+			}
+		}
+
 		if !strings.HasSuffix(alias, ".htm") && !strings.HasSuffix(alias, ".html") {
 			alias += ".htm"
 		}

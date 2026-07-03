@@ -162,6 +162,26 @@ func applyTransform(html string, alias string) string {
 		return `href="/` + link + `"`
 	})
 
+	// Normalize download links: legacy HTML uses Windows backslashes (downloads\file.zip).
+	// Browsers and Linux static file serving need forward slashes and absolute paths.
+	re = regexp.MustCompile(`(?i)href="([^"]+?)\.(zip|rpm|bin|exe|rar|tgz|gz|sit|sea|tar)"`)
+	html = re.ReplaceAllStringFunc(html, func(m string) string {
+		matches := re.FindStringSubmatch(m)
+		if len(matches) < 3 {
+			return m
+		}
+		link := strings.ReplaceAll(matches[1], `\`, `/`)
+		ext := strings.ToLower(matches[2])
+
+		if strings.HasPrefix(link, "http://") || strings.HasPrefix(link, "https://") || strings.HasPrefix(link, "mailto:") {
+			return m
+		}
+		if strings.HasPrefix(link, "/") {
+			return `href="` + link + `.` + ext + `"`
+		}
+		return `href="/` + link + `.` + ext + `"`
+	})
+
 	// Per-page
 	if alias == "index.htm" {
 
